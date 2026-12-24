@@ -1,3 +1,25 @@
+# Metroid: Zero Mission for ADMG-101
+
+A working example for romhackers: a decompiled game that isn't Pokémon, built to run as a native PC program on ADMG-101,
+with a save that carries over when the player updates. It's a fork of
+[metroidret's decompilation](https://github.com/metroidret/mzm).
+
+The game itself is Metroid: Zero Mission (USA). What's different is how it's built and how it saves.
+
+- **See exactly what we changed.** [Compare this fork with the original](https://github.com/metroidret/mzm/compare/main...WeAreAllYokoi:mzm:admg-101).
+  Most of it is two tools. The changes to the game are a few short files, in small commits, and the original still builds
+  the retail ROM exactly.
+- **Build it.** [Building for ADMG-101](tools/admg101/BUILDING.md) has the steps, how the save works, and how to make a release.
+- **Play it.** Each [release](https://github.com/WeAreAllYokoi/mzm/releases) has a patch for your own USA ROM. ADMG-101 applies
+  it for you.
+
+Found a problem in the ADMG-101 build? Report it [here](https://github.com/WeAreAllYokoi/mzm/issues), not to metroidret. Their
+Discord links below are for their project.
+
+*Everything from here down is upstream's README.*
+
+---
+
 # Metroid - Zero Mission Decomp
 
 This is a work in progress decompilation of Metroid - Zero Mission.
