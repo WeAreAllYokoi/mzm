@@ -2,6 +2,10 @@ MEMORY {
     ewram (rwx): ORIGIN = 0x02000000 LENGTH = 256K
     iwram (rwx): ORIGIN = 0x03000000 LENGTH = 32K
     rom    (rx): ORIGIN = 0x08000000 LENGTH = 32M
+#ifdef ADMG
+    native (rw): ORIGIN = 0x10000000 LENGTH = 768M
+    romx   (r): ORIGIN = 0x40000000 LENGTH = 256M
+#endif
 }
 
 gNumMusicPlayers = 9;
@@ -64,7 +68,11 @@ SECTIONS {
         src/init_helpers.o(.text);
         src/fixed_point.o(.text);
         src/callbacks.o(.text);
+#ifdef ADMG
+        admg/sram_misc.o(.text);
+#else
         src/sram_misc.o(.text);
+#endif
 
         src/audio.o(.text);
         src/audio_wrappers.o(.text);
@@ -263,6 +271,9 @@ SECTIONS {
         *libgcc.a:_muldi3.o(.text);
         *libgcc.a:_negdi2.o(.text);
         *libc.a:memcpy.o(.text);
+#ifdef ADMG
+        admg/native_save.o(.text);
+#endif
     } >rom
 
     .rodata : ALIGN(2) {
@@ -853,6 +864,21 @@ SECTIONS {
     nes_metroid_data __nes_metroid_load_address : ALIGN(2) {
         src/data/nes_metroid.o(.rodata);
     } >rom
+
+#ifdef ADMG
+    /* Memory ADMG-101 adds to the console's. It finds the part to set up by these two symbols */
+    .native (NOLOAD) : ALIGN(16) {
+        __native_start = .;
+        admg/sram_misc.o(.native_bss);
+        . = ALIGN(16);
+        __native_end = .;
+    } >native
+
+    /* The extended ROM: constant data past the cartridge */
+    .romx : ALIGN(4) {
+        admg/sram_misc.o(.romx);
+    } >romx
+#endif
 
     /* DWARF debug sections.
        Symbols in the DWARF debugging sections are relative to the beginning

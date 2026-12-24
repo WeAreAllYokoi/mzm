@@ -28,3 +28,8 @@ tools/agbcc
 .clangd
 
 err.log
+
+# The ADMG-101 build
+/admg/*.s
+*.admgrom
+*.bps

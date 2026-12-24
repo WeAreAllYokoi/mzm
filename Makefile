@@ -312,3 +312,5 @@ docs:
 .PHONY: serve
 serve:
 	python -m http.server 8080 -d docs/doxygen/html
+
+include admg/admg.mk
