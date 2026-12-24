@@ -51,8 +51,9 @@ ADMG-101 build replaces that file and hands the changed part to ADMG-101. The re
 
 - **Each part has a number, and keeps it for good.** Players' saves are matched by it. ADMG-101 treats 1 to 7 as a Pokémon
   game's save blocks, so a game's own go from 8 to 64.
-- **Only add.** A later build may add a part, or make one longer at its end: an older save reads as zeros there. A part can
-  never get shorter or change its number. `admg/preferences.c` shows a part added in build 2: a save from build 1 has
+- **Only add.** A later build may make a part longer at its end, and an older save reads as zeros there. It may also add a
+  part, which reads as 0xFF from an older save, like an empty chip. A part can never get shorter or change its number.
+  `admg/preferences.c` shows a part added in build 2: a save from build 1 has
   nothing for it, so the menu starts on Normal.
 - **The game's second copies aren't saved.** It keeps two of most parts in case one is damaged. ADMG-101 keeps a backup of
   the whole save, so the second copy is filled in when the save is loaded.
