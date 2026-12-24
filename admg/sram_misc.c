@@ -1,5 +1,6 @@
 #include "sram_misc.h"
 #include "admg_native_save.h"
+#include "admg_preferences.h"
 
 #include "gba.h"
 #include "dma.h"
@@ -36,6 +37,12 @@ struct SaveRegionInfo {
 #define REGION_WITH_COPY(section, member, copy) \
     { section, OFFSET_OF(struct Sram, member), sizeof(((struct Sram*)0)->member), OFFSET_OF(struct Sram, copy) }
 
+// The preferences aren't in gSram, which is as big as the save chip. They come after it here
+struct SaveChip {
+    struct Sram sram;
+    struct Preferences preferences;
+};
+
 enum SaveRegionId {
     REGION_OPTIONS,
     REGION_FILE_A,
@@ -48,6 +55,7 @@ enum SaveRegionId {
     REGION_DEMO_INPUT,
     REGION_DEMO_STATE,
     REGION_BOOT_DEBUG,
+    REGION_PREFERENCES,
     REGION_COUNT
 };
 
@@ -63,17 +71,19 @@ static const struct SaveRegionInfo sSaveRegions[REGION_COUNT] EXTENDED_DATA = {
     // The recorded demo's buttons and how long each is held, one after the other
     { ADMG_SAVE_SECTION_DEMO_INPUT, OFFSET_OF(struct Sram, demoInputData), sizeof(u16) * DEMO_MAX_DURATION * 2, 0 },
     REGION(ADMG_SAVE_SECTION_DEMO_STATE, demoSave),
-    REGION(ADMG_SAVE_SECTION_BOOT_DEBUG, bootDebugSave)
+    REGION(ADMG_SAVE_SECTION_BOOT_DEBUG, bootDebugSave),
+    { ADMG_SAVE_SECTION_PREFERENCES, OFFSET_OF(struct SaveChip, preferences), sizeof(struct Preferences), 0 }
 };
 
 // What the save chip would hold. A write that changes nothing isn't made: the game writes its empty files at every
 // start, and ADMG-101 keeps a backup for each write
-static struct Sram gChip NATIVE_DATA = {0};
+static struct SaveChip gChip NATIVE_DATA = {0};
 // The regions of gChip that ADMG-101 couldn't save yet. They go with the next write
 static u8 gIsUnsaved[REGION_COUNT] NATIVE_DATA = {0};
 
 // Where a part of the chip is in the game's memory, and in gChip
-#define RAM_AT(offset) ((u8*)&gSram + (offset))
+#define RAM_AT(offset) \
+    ((offset) >= sizeof(struct Sram) ? (u8*)&gPreferences + ((offset) - sizeof(struct Sram)) : (u8*)&gSram + (offset))
 #define CHIP_AT(offset) ((u8*)&gChip + (offset))
 
 static u32 IsSame(const u8* a, const u8* b, u32 size)
@@ -134,6 +144,14 @@ static u8* SaveRegion(u32 id)
         gIsUnsaved[i] = FALSE;
 
     return NULL;
+}
+
+/**
+ * @brief Saves the preferences, if they changed
+ */
+void SavePreferences(void)
+{
+    SaveRegion(REGION_PREFERENCES);
 }
 
 /**

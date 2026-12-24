@@ -1,8 +1,8 @@
 # Building Zero Mission for ADMG-101
 
 This fork adds an ADMG-101 build to the [Metroid: Zero Mission decompilation](https://github.com/metroidret/mzm). It's the
-same game with one difference inside: it saves through ADMG-101 instead of to the cartridge's save chip. The original build
-is unchanged, and still gives the retail ROM exactly.
+same game with two differences: it saves through ADMG-101 instead of to the cartridge's save chip, and the difficulty menu
+starts on the player's last choice. The original build is unchanged, and still gives the retail ROM exactly.
 
 ## Build it
 
@@ -38,6 +38,8 @@ Nearly everything is in files of its own, or between `#ifdef ADMG` and `#endif`,
 | `include/admg_native_save.h` | The three save functions ADMG-101 provides, and the number of each part of the save |
 | `admg/native_save.c` | What those functions do without ADMG-101: nothing is saved |
 | `admg/sram_misc.c` | Takes the place of `src/sram_misc.c`, the file that writes to the save chip |
+| `admg/preferences.c` | The last difficulty chosen: a part of the save added in build 2 |
+| `src/menus/file_select.c` | Starts the difficulty menu on it, between `#ifdef ADMG` and `#endif` |
 | `admg/admg.mk` | `make admg`. One line in `Makefile` includes it |
 | `linker.ld` | Where the new code goes, and the memory and extended ROM that ADMG-101 adds |
 
@@ -50,7 +52,8 @@ ADMG-101 build replaces that file and hands the changed part to ADMG-101. The re
 - **Each part has a number, and keeps it for good.** Players' saves are matched by it. ADMG-101 treats 1 to 7 as a Pokémon
   game's save blocks, so a game's own go from 8 to 64.
 - **Only add.** A later build may add a part, or make one longer at its end: an older save reads as zeros there. A part can
-  never get shorter or change its number.
+  never get shorter or change its number. `admg/preferences.c` shows a part added in build 2: a save from build 1 has
+  nothing for it, so the menu starts on Normal.
 - **The game's second copies aren't saved.** It keeps two of most parts in case one is damaged. ADMG-101 keeps a backup of
   the whole save, so the second copy is filled in when the save is loaded.
 - **A write that fails is tried again.** The part stays in memory, and goes with the next write.

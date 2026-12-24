@@ -1,7 +1,8 @@
 # The ADMG-101 build: `make admg` writes mzm_us.admgrom, which runs on ADMG-101 only
 #
 # It's the game built from the same source, with admg/sram_misc.c in place of src/sram_misc.c, linked by the ADMG parts
-# of linker.ld. The retail build doesn't use any of this, and still builds the retail ROM exactly
+# of linker.ld, and with the ADMG parts of src/menus/file_select.c. The retail build doesn't use any of this, and still
+# builds the retail ROM exactly
 
 ifneq (,$(filter admg,$(MAKECMDGOALS)))
 ifneq ($(REGION)$(filter-out 0,$(DEBUG)),us)
@@ -14,7 +15,13 @@ ADMG_ELF := mzm_us_admg.elf
 ADMG_CARTRIDGE := mzm_us_admg.gba
 ADMG_LD_SCRIPT := linker_admg.ld.pp
 ADMG_META := admg-meta.txt
-ADMG_OBJ := $(patsubst %.c,%.o,$(wildcard admg/*.c)) $(filter-out src/sram_misc.o,$(OBJ))
+ADMG_OBJ := $(patsubst %.c,%.o,$(wildcard admg/*.c)) admg/file_select.o \
+	$(filter-out src/sram_misc.o src/menus/file_select.o,$(OBJ))
+
+# A file both builds compile, each in its own way, so each has an object of its own
+admg/file_select.s: src/menus/file_select.c
+	$(MSG) CC $@
+	$Q$(PREPROC) $< $(PREPROCFLAGS) | $(CPP) $(CPPFLAGS) -DADMG | $(CC) -o $@ $(CFLAGS) && printf '\t.align 2, 0 @ dont insert nops\n' >> $@
 
 ADMGSYM := $(TOOLS_DIR)/admgsym/admgsym
 ADMGEXT := $(TOOLS_DIR)/admgext/admgext
@@ -23,7 +30,7 @@ ADMGEXT := $(TOOLS_DIR)/admgext/admgext
 .DELETE_ON_ERROR:
 
 # The save's regions and structs are in headers, which the other rules don't follow
-$(patsubst %.c,%.s,$(wildcard admg/*.c)): $(wildcard include/admg_*.h) include/structs/save_file.h
+$(patsubst %.c,%.s,$(wildcard admg/*.c)) admg/file_select.s: $(wildcard include/admg_*.h) include/structs/save_file.h
 
 .PHONY: admg
 admg: $(ADMG_ROM)

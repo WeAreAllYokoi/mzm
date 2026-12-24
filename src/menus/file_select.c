@@ -23,6 +23,10 @@
 #include "constants/menus/file_select.h"
 #include "constants/menus/pause_screen.h"
 
+#ifdef ADMG
+#include "admg_preferences.h"
+#endif // ADMG
+
 #include "structs/audio.h"
 #include "structs/cable_link.h"
 #include "structs/display.h"
@@ -5674,6 +5678,10 @@ static u8 FileSelectProcessFileSelection(void)
             FILE_SELECT_DATA.unk_3A = 0;
 
             FILE_SELECT_DATA.fileSelectCursors = sFileSelectMenuCursors_Empty;
+#ifdef ADMG
+            FILE_SELECT_DATA.fileSelectCursors.difficulty =
+                GetLastDifficulty(gSaveFilesInfo[FILE_SELECT_DATA.fileSelectCursorPosition].completedGame & 0x36);
+#endif // ADMG
 
             if (FILE_SELECT_DATA.fileSelectCursorPosition != FILE_SELECT_CURSOR_POSITION_FILE_A)
                 FILE_SELECT_DATA.fileScreenOam[FILE_SELECT_OAM_FILE_A_LOGO].notDrawn = TRUE;
@@ -6180,6 +6188,9 @@ static u8 FileSelectProcessFileSelection(void)
                     FILE_SELECT_DATA.subMenuTimer = 0;
                     FILE_SELECT_DATA.unk_3A = 4;
                     FILE_SELECT_DATA.subMenuStage = 34;
+#ifdef ADMG
+                    SetLastDifficulty(FILE_SELECT_DATA.fileSelectCursors.difficulty);
+#endif // ADMG
                 }
                 else if (gChangedInput & KEY_B)
                 {

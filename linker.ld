@@ -241,7 +241,11 @@ SECTIONS {
         src/menus/erase_sram.o(.text);
         src/menus/title_screen.o(.text);
         src/menus/game_over.o(.text);
+#ifdef ADMG
+        admg/file_select.o(.text);
+#else
         src/menus/file_select.o(.text);
+#endif
 
         src/soft_reset.o(.text);
         src/time_attack.o(.text);
@@ -273,6 +277,7 @@ SECTIONS {
         *libc.a:memcpy.o(.text);
 #ifdef ADMG
         admg/native_save.o(.text);
+        admg/preferences.o(.text);
 #endif
     } >rom
 
@@ -851,7 +856,11 @@ SECTIONS {
         src/data/text_data.o(.data);
         src/menus/title_screen.o(.data);
         src/menus/game_over.o(.data);
+#ifdef ADMG
+        admg/file_select.o(.data);
+#else
         src/menus/file_select.o(.data);
+#endif
 
         src/time_attack.o(.data);
         src/intro.o(.data);
@@ -870,6 +879,7 @@ SECTIONS {
     .native (NOLOAD) : ALIGN(16) {
         __native_start = .;
         admg/sram_misc.o(.native_bss);
+        admg/preferences.o(.native_bss);
         . = ALIGN(16);
         __native_end = .;
     } >native

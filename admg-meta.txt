@@ -1,7 +1,7 @@
 # What the ADMG-101 build writes into its symbol table about this game. tools/admgsym/admgsym.c describes every key
 # Raise the version in every release: a player's save only carries over to a higher one. Never change the id
 title=Metroid: Zero Mission
-version=build 1
+version=build 2
 language=en
 author=WeAreAllYokoi
 base-sha1=5de8536afe1f0078ee6fe1089f890e8c7aa0a6e8
