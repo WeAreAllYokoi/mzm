@@ -6,6 +6,8 @@ with a save that carries over when the player updates. It's a fork of
 
 The game itself is Metroid: Zero Mission (USA). What's different is how it's built and how it saves.
 
+- **Do the same with your game.** [Give your game a native save](https://github.com/ADMG-101/romhacking-guide/blob/main/src/saves/native-save.md) is
+  the guide, and [this game is one of its examples](https://github.com/ADMG-101/romhacking-guide/blob/main/src/saves/metroid-zero-mission.md).
 - **See exactly what we changed.** [Compare this fork with the original](https://github.com/metroidret/mzm/compare/main...WeAreAllYokoi:mzm:admg-101).
   Most of it is two tools. The changes to the game are a few short files, in small commits, and the original still builds
   the retail ROM exactly.
