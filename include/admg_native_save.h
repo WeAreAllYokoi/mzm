@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: 0BSD
+// Copyright (C) 2026 by WeAreAllYokoi
 #ifndef ADMG_NATIVE_SAVE_H
 #define ADMG_NATIVE_SAVE_H
 
